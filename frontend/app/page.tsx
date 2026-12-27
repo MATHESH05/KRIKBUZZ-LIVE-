@@ -19,7 +19,7 @@ import {
   RefreshCw,
 } from "lucide-react";
 
-const API_URL = "http://127.0.0.1:8000";
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
 const MATCH_ID = 2;
 
 type Tab = "Live" | "Predictions" | "Leaderboard" | "Fan Chat" | "Ask AI";
