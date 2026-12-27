@@ -1,0 +1,42 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Krikbuzz WebSocket Test</title>
+</head>
+<body>
+    <h2>Krikbuzz Live WebSocket Test</h2>
+    <button onclick="connectSocket()">Connect</button>
+    <pre id="output">Not connected</pre>
+
+    <script>
+        let socket;
+
+        function connectSocket() {
+            socket = new WebSocket(
+                "ws://127.0.0.1:8000/ws?matchId=1&since=0"
+            );
+
+            socket.onopen = () => {
+                document.getElementById("output").textContent =
+                    "Connected successfully!";
+            };
+
+            socket.onmessage = (event) => {
+                document.getElementById("output").textContent +=
+                    "\n" + event.data;
+            };
+
+            socket.onerror = () => {
+                document.getElementById("output").textContent +=
+                    "\nWebSocket error";
+            };
+
+            socket.onclose = () => {
+                document.getElementById("output").textContent +=
+                    "\nConnection closed";
+            };
+        }
+    </script>
+</body>
+</html>
