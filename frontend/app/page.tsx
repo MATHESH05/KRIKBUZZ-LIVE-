@@ -1,4 +1,4 @@
-
+﻿
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
@@ -366,7 +366,7 @@ export default function Home() {
     }
 
     socket = new WebSocket(
-      `ws://127.0.0.1:8000/ws?matchId=${MATCH_ID}&since=0`
+      `${WS_URL}/ws?matchId=${MATCH_ID}&since=0`
     );
 
     socket.onopen = () => {
@@ -986,7 +986,7 @@ export default function Home() {
             <div className="grid grid-cols-2 items-center gap-5 md:grid-cols-3">
               <div>
                 <div className="mb-3 flex items-center gap-3">
-                  <span className="text-4xl">🏏</span>
+                  <span className="text-4xl">ðŸ</span>
                   <span className="font-bold md:text-xl">{battingTeam}</span>
                 </div>
 
@@ -1004,7 +1004,7 @@ export default function Home() {
                   VS
                 </p>
 
-                <div className="my-3 text-4xl">🏏</div>
+                <div className="my-3 text-4xl">ðŸ</div>
 
                 <p className="text-xs text-emerald-400">
                   Innings {match?.innings ?? 1}
@@ -1022,7 +1022,7 @@ export default function Home() {
                   <span className="font-bold md:text-xl">
                     {opponent ?? "Loading..."}
                   </span>
-                  <span className="text-4xl">🏏</span>
+                  <span className="text-4xl">ðŸ</span>
                 </div>
 
                 {(() => {
@@ -1032,7 +1032,7 @@ export default function Home() {
                   return (
                     <>
                       <div className="text-4xl font-black tracking-tight text-slate-300 md:text-6xl">
-                        {score ? `${score.runs}/${score.wickets}` : "—"}
+                        {score ? `${score.runs}/${score.wickets}` : "â€”"}
                       </div>
 
                       <p className="mt-2 text-sm text-slate-400">
@@ -1058,21 +1058,21 @@ export default function Home() {
               <div>
                 <p className="text-xs text-slate-400">Current Overs</p>
                 <p className="mt-1 text-xl font-bold">
-                  {match ? overs.toFixed(1) : "—"}
+                  {match ? overs.toFixed(1) : "â€”"}
                 </p>
               </div>
 
               <div>
                 <p className="text-xs text-slate-400">Total Runs</p>
                 <p className="mt-1 text-xl font-bold">
-                  {match ? totalRuns : "—"}
+                  {match ? totalRuns : "â€”"}
                 </p>
               </div>
 
               <div>
                 <p className="text-xs text-slate-400">Wickets</p>
                 <p className="mt-1 text-xl font-bold">
-                  {match ? match.wickets ?? wickets : "—"}
+                  {match ? match.wickets ?? wickets : "â€”"}
                 </p>
               </div>
             </div>
@@ -1094,7 +1094,7 @@ export default function Home() {
           {[
             {
               label: "Current Over",
-              value: match ? overs.toFixed(1) : "—",
+              value: match ? overs.toFixed(1) : "â€”",
               icon: Activity,
             },
             { label: "Boundaries", value: String(boundaries), icon: Zap },
@@ -1143,7 +1143,7 @@ export default function Home() {
 
                 <div className="rounded-xl bg-white/5 p-4">
                   <p className="text-xs text-slate-400">Current Innings</p>
-                  <p className="mt-2 font-bold">{match?.innings ?? "—"}</p>
+                  <p className="mt-2 font-bold">{match?.innings ?? "â€”"}</p>
                 </div>
 
                 {match?.target != null && (
@@ -1162,7 +1162,7 @@ export default function Home() {
               </h3>
 
               <p className="mb-4 text-xs text-slate-500">
-                Latest 20 balls · {allBalls.length} total balls loaded
+                Latest 20 balls Â· {allBalls.length} total balls loaded
               </p>
 
               <div className="max-h-[480px] space-y-4 overflow-y-auto">
@@ -1480,7 +1480,7 @@ export default function Home() {
                         </p>
 
                         <p className="mt-1 text-xs text-slate-400">
-                          {person.prediction_count} predictions · {person.chat_count} messages
+                          {person.prediction_count} predictions Â· {person.chat_count} messages
                         </p>
                       </div>
                     </div>
@@ -1491,7 +1491,7 @@ export default function Home() {
                       </p>
 
                       <p className="text-xs text-slate-500">
-                        +{person.prediction_points} prediction · +{person.chat_points} chat
+                        +{person.prediction_points} prediction Â· +{person.chat_points} chat
                       </p>
                     </div>
                   </div>
@@ -1672,7 +1672,7 @@ export default function Home() {
             )}
 
             <p className="mt-4 text-xs text-slate-500">
-              Powered by Gemini AI · Uses live match information and recent ball history.
+              Powered by Gemini AI Â· Uses live match information and recent ball history.
             </p>
           </section>
         )}
@@ -1688,10 +1688,11 @@ export default function Home() {
           </p>
 
           <p className="mt-2 text-[10px] text-slate-600">
-            Live demo prototype · Simulator-generated data
+            Live demo prototype Â· Simulator-generated data
           </p>
         </footer>
       </div>
     </main>
   );
 }
+
