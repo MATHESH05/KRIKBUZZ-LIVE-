@@ -1,3 +1,4 @@
+
 import asyncio
 
 from fastapi import (
@@ -51,7 +52,6 @@ async def run_demo_forever(match_id: int):
     while True:
 
         try:
-            # Run one complete cricket match
             await simulate_match(match_id)
 
             print("Match completed. Restarting in 8 seconds...")
@@ -69,7 +69,7 @@ async def run_demo_forever(match_id: int):
                     print("Demo match not found.")
                     return
 
-                # Clear previous ball history only
+                # Clear previous ball history
                 db.query(models.Ball).filter(
                     models.Ball.match_id == match_id
                 ).delete(synchronize_session=False)
@@ -98,7 +98,9 @@ async def run_demo_forever(match_id: int):
                     {
                         "type": "match_reset",
                         "status": "live",
-                        "message": "A new India vs Australia match is starting!"
+                        "message": (
+                            "A new India vs Australia match is starting!"
+                        )
                     },
                     match_id
                 )
@@ -145,10 +147,12 @@ def launch_demo_simulator(match_id: int):
 
 app.add_middleware(
     CORSMiddleware,
+    
     allow_origins=[
-        "http://localhost:3000",
-        "http://127.0.0.1:3000"
-    ],
+    "http://localhost:3000",
+    "http://127.0.0.1:3000",
+    "https://krikbuzz-live-frontend-ten.vercel.app"
+],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"]
@@ -169,34 +173,47 @@ app.include_router(auth_router)
 @app.on_event("startup")
 async def create_tables():
 
+    # Create database tables
     Base.metadata.create_all(bind=engine)
 
     db = SessionLocal()
 
     try:
 
-        # Use the existing frontend match ID
+        # Find existing demo match
         match = db.query(models.Match).filter(
             models.Match.id == DEMO_MATCH_ID
         ).first()
 
-        if not match:
-            raise RuntimeError(
-                f"Demo match ID {DEMO_MATCH_ID} not found. "
-                "Check your PostgreSQL matches table."
+        # Create demo match if it does not exist
+        if match is None:
+
+            match = models.Match(
+                id=DEMO_MATCH_ID,
+                name="India vs Australia",
+                team1="India",
+                team2="Australia",
+                status="live",
+                current_score="0/0",
+                overs=0.0,
+                innings=1,
+                wickets=0,
+                batting_team="India",
+                target=None,
+                winner=None
             )
 
-        # Update match details
+            db.add(match)
+            db.commit()
+            db.refresh(match)
+
+            print("Demo match created successfully.")
+
+        # Configure demo match
         match.name = "India vs Australia"
         match.team1 = "India"
         match.team2 = "Australia"
 
-        # Clear old ball history for this match
-        db.query(models.Ball).filter(
-            models.Ball.match_id == DEMO_MATCH_ID
-        ).delete(synchronize_session=False)
-
-        # Reset match state
         match.status = "live"
         match.current_score = "0/0"
         match.overs = 0.0
@@ -208,20 +225,45 @@ async def create_tables():
         match.target = None
         match.winner = None
 
+        # Clear previous demo ball history
+        db.query(models.Ball).filter(
+            models.Ball.match_id == DEMO_MATCH_ID
+        ).delete(synchronize_session=False)
+
         db.commit()
 
-        print("--------------------------------")
+        # Synchronize PostgreSQL auto-increment sequence
+        db.execute(text("""
+            SELECT setval(
+                pg_get_serial_sequence('matches', 'id'),
+                GREATEST(
+                    (SELECT COALESCE(MAX(id), 1) FROM matches),
+                    1
+                ),
+                true
+            )
+        """))
+
+        db.commit()
+
+        print("================================")
         print("KRIKBUZZ LIVE AUTOMATIC STARTUP")
-        print("--------------------------------")
+        print("================================")
+        print("Database: Neon PostgreSQL")
         print("Match:", match.name)
         print("Match ID:", match.id)
         print("Status:", match.status)
-        print("--------------------------------")
+        print("================================")
+
+    except Exception as error:
+        db.rollback()
+        print("DATABASE STARTUP ERROR:", repr(error))
+        raise
 
     finally:
         db.close()
 
-    # Start simulator automatically
+    # Start automatic continuous simulator
     launch_demo_simulator(DEMO_MATCH_ID)
 
 
@@ -439,7 +481,9 @@ async def add_ball(
     if data.is_wicket and data.runs != 0:
         raise HTTPException(
             status_code=400,
-            detail="For this simplified API, a wicket must have zero runs"
+            detail=(
+                "For this simplified API, a wicket must have zero runs"
+            )
         )
 
     last_ball = db.query(models.Ball).filter(
@@ -637,7 +681,7 @@ async def send_chat_message(
             detail="Message cannot be empty"
         )
 
-    # STEP 1: AI CHAT MODERATION
+    # AI CHAT MODERATION
     try:
         is_allowed = await moderate_chat_message(message_text)
 
@@ -661,7 +705,7 @@ async def send_chat_message(
             )
         )
 
-    # STEP 2: SAVE APPROVED MESSAGE
+    # SAVE APPROVED MESSAGE
     try:
         chat = models.ChatMessage(
             user_id=current_user.id,
@@ -682,7 +726,7 @@ async def send_chat_message(
             detail="Could not save chat message"
         )
 
-    # STEP 3: BROADCAST APPROVED MESSAGE
+    # BROADCAST APPROVED MESSAGE
     response = {
         "type": "chat",
         "id": chat.id,
@@ -1222,5 +1266,7 @@ INSTRUCTIONS:
 
         raise HTTPException(
             status_code=502,
-            detail="AI assistant is temporarily unavailable. Please try again."
+            detail=(
+                "AI assistant is temporarily unavailable. Please try again."
+            )
         )
